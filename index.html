@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중원대학교 성과관리시스템 · 화면 목업</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy-900:#101B33;
+    --navy-800:#152546;
+    --navy-700:#1E3A6B;
+    --slate-500:#5B6B82;
+    --slate-300:#8B97A8;
+    --gold-500:#B08A2E;
+    --gold-100:#F3EBD8;
+    --bg:#F1F3F7;
+    --surface:#FFFFFF;
+    --line:#E3E7EE;
+    --ok:#2F7D5C;
+    --ok-bg:#E7F3EE;
+    --warn:#B7791F;
+    --warn-bg:#FBF1E1;
+    --bad:#B3261E;
+    --bad-bg:#FBEAEA;
+    --cat1:#1E3A6B;
+    --cat2:#B7791F;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:var(--font-ui);
+    background:var(--bg);
+    color:#1C2333;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex; min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:248px; flex:none;
+    background:linear-gradient(180deg,var(--navy-900),var(--navy-800));
+    color:#fff;
+    padding:22px 14px 14px;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .brand{
+    padding:0 10px 18px;
+    border-bottom:1px solid rgba(255,255,255,.12);
+    margin-bottom:14px;
+  }
+  .brand .eyebrow{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:.14em;
+    color:var(--gold-500); text-transform:uppercase;
+  }
+  .brand h1{
+    font-size:16.5px; margin:6px 0 2px; font-weight:700; letter-spacing:-.01em; line-height:1.35;
+  }
+  .brand p{font-size:11.5px; color:#9FB0C8; margin:0;}
+  .nav-group-label{
+    font-size:10.5px; color:#7C8CA6; letter-spacing:.08em; margin:14px 10px 6px; text-transform:uppercase;
+  }
+  .nav-btn{
+    display:flex; align-items:center; gap:10px; width:100%;
+    background:transparent; border:none; color:#C9D3E2;
+    padding:9px 10px; border-radius:8px; font-size:13.3px; cursor:pointer;
+    text-align:left; font-family:inherit; margin-bottom:2px;
+    transition:background .15s, color .15s;
+  }
+  .nav-btn .dot{
+    width:7px; height:7px; border-radius:50%; background:#4C5F80; flex:none;
+    transition:background .15s;
+  }
+  .nav-btn:hover{ background:rgba(255,255,255,.06); color:#fff; }
+  .nav-btn.active{ background:rgba(255,255,255,.1); color:#fff; font-weight:600; }
+  .nav-btn.active .dot{ background:var(--gold-500); }
+  .nav-count{
+    margin-left:auto; font-family:var(--font-mono); font-size:10.5px; color:#7C8CA6;
+  }
+
+  /* ---------- Main ---------- */
+  .main{flex:1; min-width:0; padding:30px 38px 60px;}
+  .topbar{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+    margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid var(--line);
+  }
+  .topbar .meta{font-family:var(--font-mono); font-size:11px; color:var(--slate-500); margin-bottom:6px; letter-spacing:.02em;}
+  .topbar h2{font-size:23px; margin:0 0 6px; letter-spacing:-.015em;}
+  .topbar .desc{font-size:13px; color:var(--slate-500); max-width:640px; line-height:1.55;}
+  .legend{display:flex; gap:14px; font-size:11.5px; color:var(--slate-500); white-space:nowrap;}
+  .legend span{display:flex; align-items:center; gap:5px;}
+  .legend i{width:9px; height:9px; border-radius:2px; display:inline-block;}
+
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(360px,1fr)); gap:18px;
+  }
+  .card{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding:18px 18px 16px; position:relative; overflow:hidden;
+    box-shadow:0 1px 2px rgba(16,27,51,.03);
+  }
+  .card::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+  }
+  .card.cat1::before{background:var(--cat1);}
+  .card.cat2::before{background:var(--cat2);}
+  .card.catx::before{background:var(--gold-500);}
+  .card.wide{grid-column: span 2;}
+  @media (max-width: 800px){ .card.wide{grid-column: span 1;} }
+
+  .exec-hero{border:1px solid #E7D9B8; background:linear-gradient(180deg,#FFFFFF,#FDFAF3);}
+  .exec-hero::before{background:var(--gold-500); width:5px;}
+  .exec-kpi-row{display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:18px 20px;}
+  .exec-kpi-row .kpi .num{font-size:25px; color:var(--navy-900);}
+  .exec-kpi-row .kpi .src{font-size:10.3px; color:var(--slate-300); margin-top:4px;}
+  .exec-nav-btn{border:1px solid rgba(176,138,46,.4); background:rgba(176,138,46,.1); margin-bottom:8px;}
+  .exec-nav-btn .dot{background:var(--gold-500) !important;}
+  .exec-nav-btn:hover, .exec-nav-btn.active{background:rgba(176,138,46,.22); color:#fff;}
+
+  .card-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:12px;}
+  .card-title{font-size:14px; font-weight:700; line-height:1.4; letter-spacing:-.005em;}
+  .card-sub{font-size:11.5px; color:var(--slate-500); margin-top:3px; line-height:1.5;}
+  .tags{display:flex; gap:5px; flex-wrap:wrap; flex:none;}
+  .tag{
+    font-family:var(--font-mono); font-size:9.8px; color:var(--navy-700);
+    background:#EDF1F8; border:1px solid #D9E1EE; padding:2px 6px; border-radius:20px;
+    white-space:nowrap;
+  }
+  .badge-note{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px;
+    background:var(--warn-bg); color:var(--warn); padding:4px 9px; border-radius:6px; margin-top:10px;
+  }
+
+  .kpi-row{display:flex; gap:14px; flex-wrap:wrap;}
+  .kpi{flex:1; min-width:110px;}
+  .kpi .num{font-size:23px; font-weight:700; letter-spacing:-.02em;}
+  .kpi .lbl{font-size:11px; color:var(--slate-500); margin-top:2px;}
+  .kpi .delta{font-size:11px; margin-top:3px; font-weight:600;}
+  .delta.up{color:var(--ok);} .delta.down{color:var(--bad);}
+
+  canvas{max-width:100%;}
+
+  table.mock{width:100%; border-collapse:collapse; font-size:12px;}
+  table.mock th{
+    text-align:left; font-size:10.5px; color:var(--slate-500); font-weight:600;
+    padding:6px 8px; border-bottom:1px solid var(--line); text-transform:uppercase; letter-spacing:.02em;
+  }
+  table.mock td{padding:7px 8px; border-bottom:1px solid #F0F2F6; color:#2A3345;}
+  table.mock tr:last-child td{border-bottom:none;}
+  .status-pill{font-size:10.5px; padding:2px 8px; border-radius:20px; font-weight:600;}
+  .status-pill.ok{background:var(--ok-bg); color:var(--ok);}
+  .status-pill.warn{background:var(--warn-bg); color:var(--warn);}
+
+  .editable-row{display:grid; grid-template-columns:1.3fr 70px 70px; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid #F0F2F6; font-size:12.5px;}
+  .editable-row:last-child{border-bottom:none;}
+  .editable-row input[type=number]{
+    width:100%; border:1px solid var(--line); border-radius:6px; padding:5px 7px; font-family:var(--font-mono); font-size:12px;
+    text-align:right; background:#FAFBFD;
+  }
+  .sum-row{display:flex; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:12.5px; font-weight:700;}
+  .sum-row .ok-val{color:var(--ok);}
+
+  .progress-item{margin-bottom:12px;}
+  .progress-item:last-child{margin-bottom:0;}
+  .progress-item .p-head{display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;}
+  .p-track{height:8px; background:#EEF1F6; border-radius:5px; overflow:hidden;}
+  .p-fill{height:100%; border-radius:5px; background:var(--navy-700);}
+  .p-fill.warn{background:var(--warn);}
+  .p-fill.ok{background:var(--ok);}
+
+  .gauge-wrap{display:flex; align-items:center; gap:20px;}
+  .gauge-num{font-size:11px; color:var(--slate-500);}
+  .gauge-num b{display:block; font-size:20px; color:#1C2333; font-weight:700;}
+
+  .toggle-row{display:flex; gap:8px; margin-bottom:12px;}
+  .toggle-btn{
+    font-size:11.5px; padding:5px 12px; border-radius:20px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; color:var(--slate-500); font-family:inherit;
+  }
+  .toggle-btn.active{background:var(--navy-700); border-color:var(--navy-700); color:#fff;}
+
+  .drill-btn{
+    font-size:11.5px; color:var(--navy-700); background:#EDF1F8; border:1px solid #D9E1EE;
+    padding:5px 10px; border-radius:6px; cursor:pointer; font-family:inherit; margin-top:8px;
+  }
+  .drill-panel{
+    margin-top:10px; padding:10px 12px; background:#FAFBFD; border:1px dashed var(--line); border-radius:8px;
+    font-size:11.5px; color:var(--slate-500); display:none;
+  }
+  .drill-panel.open{display:block;}
+  .drill-panel ul{margin:6px 0 0; padding-left:16px;}
+
+  .alert-item{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #F0F2F6; font-size:12.5px;}
+  .alert-item:last-child{border-bottom:none;}
+  .risk{font-size:10.5px; padding:2px 8px; border-radius:20px; font-weight:600;}
+  .risk.high{background:var(--bad-bg); color:var(--bad);}
+  .risk.mid{background:var(--warn-bg); color:var(--warn);}
+
+  .upload-box{
+    border:1.5px dashed #C7D0E0; border-radius:8px; padding:18px; text-align:center; color:var(--slate-500);
+    font-size:12px; background:#FAFBFD;
+  }
+  .upload-box .icon{font-size:22px; margin-bottom:6px;}
+  .upload-btn{
+    margin-top:10px; background:var(--navy-700); color:#fff; border:none; padding:7px 16px;
+    border-radius:6px; font-size:12px; cursor:pointer; font-family:inherit;
+  }
+  .file-chip{
+    display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px;
+    background:#EDF1F8; border:1px solid #D9E1EE; padding:4px 9px; border-radius:6px; margin:3px 4px 0 0;
+  }
+
+  .section-note{
+    font-size:12px; color:var(--slate-500); background:var(--surface); border:1px solid var(--line);
+    border-radius:8px; padding:10px 14px; margin-bottom:18px; line-height:1.6;
+  }
+  .disclaimer{
+    font-size:11px; color:var(--slate-300); text-align:center; margin-top:40px;
+  }
+
+  /* ---------- ② 업로드/입력 섹션 ---------- */
+  .section2-label{
+    display:flex; align-items:center; gap:8px; margin:30px 0 14px; font-size:13px; font-weight:700; color:var(--cat2);
+  }
+  .section2-label .line{flex:1; height:1px; background:var(--line);}
+  .launch-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:14px;}
+  .launch-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:15px 16px;
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .lc-top{display:flex; gap:10px; align-items:flex-start;}
+  .lc-icon{
+    width:32px; height:32px; border-radius:8px; background:var(--warn-bg); color:var(--warn);
+    display:flex; align-items:center; justify-content:center; font-size:15px; flex:none;
+  }
+  .lc-icon.history{background:#EDF1F8; color:var(--navy-700);}
+  .lc-title{font-size:13.3px; font-weight:700; line-height:1.4;}
+  .lc-desc{font-size:11.3px; color:var(--slate-500); line-height:1.55;}
+  .lc-tags{display:flex; gap:5px; flex-wrap:wrap;}
+  .lc-foot{display:flex; justify-content:space-between; align-items:center; margin-top:auto; padding-top:4px;}
+  .lc-kind{font-size:10.5px; color:var(--slate-500);}
+  .lc-open-btn{
+    font-size:11.5px; padding:6px 13px; border-radius:6px; border:none; cursor:pointer; font-family:inherit;
+    background:var(--warn); color:#fff; font-weight:600;
+  }
+  .lc-open-btn.history-btn{background:var(--navy-700);}
+
+  /* ---------- 모달 (새창) ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(16,27,51,.55); display:none;
+    align-items:center; justify-content:center; z-index:100; padding:24px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-window{
+    width:min(820px, 94vw); max-height:88vh; background:var(--surface); border-radius:10px;
+    box-shadow:0 24px 70px rgba(10,16,32,.4); display:flex; flex-direction:column; overflow:hidden;
+    animation:modalIn .16s ease-out;
+  }
+  @keyframes modalIn{ from{opacity:0; transform:translateY(8px) scale(.98);} to{opacity:1; transform:none;} }
+  .modal-titlebar{
+    background:#EBEEF3; border-bottom:1px solid var(--line); padding:10px 14px;
+    display:flex; align-items:center; gap:12px; flex:none;
+  }
+  .tlights{display:flex; gap:6px;}
+  .tlights span{width:11px; height:11px; border-radius:50%; display:inline-block;}
+  .tlights span:nth-child(1){background:#ED6A5E;}
+  .tlights span:nth-child(2){background:#F4BF4F;}
+  .tlights span:nth-child(3){background:#61C454;}
+  .modal-filename{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--slate-500); flex:1; text-align:center;
+  }
+  .modal-close{
+    border:none; background:transparent; cursor:pointer; font-size:14px; color:var(--slate-500); line-height:1;
+    padding:2px 4px;
+  }
+  .modal-close:hover{color:#1C2333;}
+  .modal-body{padding:20px 22px; overflow-y:auto;}
+  .modal-desc{font-size:12.5px; color:var(--slate-500); line-height:1.6; margin-bottom:16px;}
+  .modal-actions{display:flex; justify-content:flex-end; gap:8px; margin-top:16px;}
+  .modal-btn{
+    font-size:12px; padding:7px 16px; border-radius:6px; border:1px solid var(--line); cursor:pointer;
+    font-family:inherit; background:#fff; color:var(--slate-500);
+  }
+  .modal-btn.primary{background:var(--navy-700); border-color:var(--navy-700); color:#fff; font-weight:600;}
+  .modal-add-row{
+    font-size:11.5px; padding:6px 12px; border-radius:6px; border:1px dashed var(--slate-300); cursor:pointer;
+    background:#FAFBFD; color:var(--slate-500); font-family:inherit; margin-top:10px;
+  }
+  table.manual-table{width:100%; border-collapse:collapse; font-size:12px;}
+  table.manual-table th{
+    text-align:left; font-size:10.3px; color:var(--slate-500); font-weight:600; padding:6px 6px;
+    border-bottom:1px solid var(--line); text-transform:uppercase; letter-spacing:.02em;
+  }
+  table.manual-table td{padding:5px 6px; border-bottom:1px solid #F0F2F6;}
+  table.manual-table input{
+    width:100%; border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-family:inherit; font-size:12px;
+    background:#FAFBFD;
+  }
+  table.manual-table input[type=number]{text-align:right; font-family:var(--font-mono);}
+  .calc-cell{font-family:var(--font-mono); font-weight:700; color:var(--ok); text-align:right; padding-right:8px;}
+  .row-del{border:none; background:transparent; color:var(--bad); cursor:pointer; font-size:13px;}
+
+  ::-webkit-scrollbar{width:8px; height:8px;}
+  ::-webkit-scrollbar-thumb{background:#3A4C6B; border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="eyebrow">중원대학교 · 성과감사실</div>
+      <h1>IR기반 성과관리시스템</h1>
+      <p>부서별 요구기능 화면 목업 (①시스템 내 구현)</p>
+    </div>
+    <div class="nav-group-label">부서 선택</div>
+    <div id="navList"></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="meta" id="metaLine">INTERVIEW · —</div>
+        <h2 id="deptTitle">부서명</h2>
+        <div class="desc" id="deptDesc"></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--gold-500)"></i>종합현황판(전 부서 인용)</span>
+        <span><i style="background:var(--cat1)"></i>① 시스템 내 구현</span>
+        <span><i style="background:var(--cat2)"></i>② 업로드/입력 구현</span>
+      </div>
+    </div>
+
+    <div class="section-note">
+      본 화면은 부서별 인터뷰·제안요청서(RFP) 요구사항을 바탕으로 한 <b>목업(예시 데이터)</b>입니다. 카드 우측 상단의 코드(SFR-xxx 등)는 제안요청서 상 해당 기능의 근거 요구사항 번호입니다. ③ 연동·정책 과제 및 "범위 밖/스코프 제외" 항목은 화면이 아니므로 포함하지 않았습니다.
+    </div>
+
+    <div class="grid" id="cardGrid"></div>
+
+    <div id="uploadSection"></div>
+
+    <div class="disclaimer">Mock-up for internal review · 성과관리시스템 구축 제안요청서 대응 화면 예시 · 데이터는 모두 가상의 예시 값입니다</div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal-window">
+    <div class="modal-titlebar">
+      <div class="tlights"><span></span><span></span><span></span></div>
+      <div class="modal-filename" id="modalFilename"></div>
+      <button class="modal-close" onclick="closeModal()">✕ 닫기</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   데이터 정의 : 부서 × 화면(위젯)
+   ========================================================= */
+const DEPTS = [
+{
+  id:"compute", name:"전산팀", interview:"2026.7.14(화)",
+  desc:"메뉴 활용도, 장애 현황, 업로드 이력 관리 및 산출근거 조회 화면",
+  widgets:[
+    {cat:1, type:"bar", title:"메뉴별 사용자 접근·활용 빈도", tags:["SFR-007","SFR-012"],
+     sub:"최근 30일 메뉴 클릭 수 기준",
+     data:{labels:["종합대시보드","성과지표관리","예산집행현황","자율지표입력","보고서다운로드","권한관리"],
+           values:[482,356,301,198,167,54]}},
+    {cat:1, type:"donut", title:"시스템 장애 유형 분포", tags:["SFR-006","SFR-007"],
+     sub:"최근 3개월 · 가동률 99.4%",
+     data:{labels:["네트워크 지연","연계 배치 오류","DB 접속 지연","기타"], values:[5,3,2,1]}},
+    {cat:1, type:"table", title:"성과데이터 입력·업로드 이력관리", tags:["SFR-015"],
+     sub:"작성자 / 일시 / 부서 추적",
+     columns:["부서","파일명","작성자","일시","상태"],
+     rows:[
+      ["기획팀","2025예산집행_v3.xlsx","김OO","07.21 14:02","<span class='status-pill ok'>반영완료</span>"],
+      ["평생교육원","월간매출_7월.xlsx","이OO","07.21 10:47","<span class='status-pill ok'>반영완료</span>"],
+      ["RISE사업단","실적데이터_2Q.xlsx","박OO","07.20 17:15","<span class='status-pill warn'>검증대기</span>"]
+     ]},
+    {cat:1, type:"drill", title:"대시보드 수치 클릭 시 산출근거 조회", tags:["SFR-003"],
+     sub:"Drill-Through · 화면 수치 → 원천 데이터 확인",
+     kpi:{num:"87.4%", lbl:"2026학년도 신입생 충원율"},
+     detail:["산출식: 등록인원 ÷ 입학정원 × 100","원천 데이터: 통합정보시스템 학적 테이블 (2026.03.02 기준)","집계 부서: 입학관리팀 · 갱신주기: 일 1회"]}
+  ],
+  uploads:[
+    {id:"u_compute_1", kind:"upload", title:"외주 유지보수·장애이력 보고서 업로드", tags:["SFR-002","SFR-015"],
+     desc:"외주업체가 제출하는 월간 유지보수 및 장애이력 보고서를 표준 엑셀 템플릿으로 업로드합니다.",
+     filename:"maintenance_log_upload.xlsx",
+     columns:["발생일자","시스템명","장애유형","조치내용","처리자"],
+     rows:[["2026-07-03","통합정보시스템","네트워크 지연","라우팅 테이블 재설정","김OO"],
+           ["2026-07-11","Uni-ERP","배치 오류","배치 재실행 및 로그 확인","이OO"]]}
+  ]
+},
+{
+  id:"planning", name:"기획팀", interview:"2026.7.14(화)",
+  desc:"구조조정·평가지표 대시보드, 배점표 관리, 예산집행률 시각화",
+  widgets:[
+    {cat:1, type:"bar", title:"학과별 재정자립도 · 충원율", tags:["SFR-006","SFR-007","SFR-012"],
+     sub:"2026학년도 기준 (예시 5개 학과)",
+     data:{labels:["간호학과","경영학과","건축학과","AI소프트웨어학과","사회복지학과"],
+           values:[92,78,65,88,71]}},
+    {cat:1, type:"editable", title:"평가 배점표 · 산출식 연도별 관리", tags:["SFR-008"],
+     sub:"가중치 수정 시 합계 자동 재계산",
+     rows:[
+       ["재정자립도",25],["신입생 충원율",20],["재학생 충원율",20],["취업률",20],["연구실적",15]
+     ]},
+    {cat:1, type:"progress", title:"중장기 발전계획 실행과제별 예산 집행률", tags:["SFR-010","SFR-011"],
+     sub:"2026년 누계 기준",
+     items:[
+       {label:"교육혁신 기반 조성", pct:81},
+       {label:"현장실습 고도화", pct:54},
+       {label:"국제화 역량 강화", pct:37, warn:true},
+       {label:"연구역량 강화", pct:68}
+     ]}
+  ],
+  uploads:[
+    {id:"u_planning_1", kind:"upload", title:"사업별 예산 집행 내역 업로드(2025년 이전)", tags:["SFR-002","SFR-015"],
+     desc:"코드가 부여되지 않은 2025년 이전 사업별 예산 집행 내역을 엑셀로 업로드합니다.",
+     filename:"budget_execution_legacy.xlsx",
+     columns:["사업명","실행과제명","집행일자","집행액(원)","예산과목"],
+     rows:[["교육혁신 기반 조성","비교과 프로그램 운영","2024-11-05","3,200,000","운영비"],
+           ["국제화 역량 강화","해외교류 협력","2024-09-18","1,850,000","여비"]]},
+    {id:"u_planning_2", kind:"manual", title:"대학기관평가인증 정성지표 입력", tags:["SFR-013"],
+     desc:"시스템에서 자동 산출이 불가한 정성지표를 직접 입력·관리합니다.",
+     filename:"qualitative_indicator_form",
+     columns:["지표명","평가연도","정성 평가내용","증빙 여부"],
+     colTypes:["text","text","text","text"],
+     rows:[["교육목표 및 인재상의 적절성","2026","학칙 개정을 통해 인재상을 구체화함","있음"]]}
+  ]
+},
+{
+  id:"innovation", name:"대학혁신본부", interview:"2026.7.14(화)",
+  desc:"4대 핵심지수 달성률, 가중치 자동계산, 공시·잠정 데이터 구분 조회",
+  widgets:[
+    {cat:1, type:"gaugeGrid", title:"4대 핵심지수 달성률", tags:["SFR-006","SFR-008"],
+     sub:"2026년 누계 목표 대비",
+     items:[
+       {label:"핵심역량강화지수", pct:88},
+       {label:"학사제도유연성혁신지수", pct:72},
+       {label:"교육성과관리지수", pct:95},
+       {label:"현장연계교육지수", pct:64}
+     ]},
+    {cat:1, type:"editable", title:"세부지표 입력 · 가중치 자동계산", tags:["SFR-008"],
+     sub:"A1~A5 입력 시 목표달성 여부 자동 산출",
+     rows:[["A1. 비교과 참여율",30],["A2. 학습성과 진단",25],["A3. 현장실습 이수율",25],["A4. 교원 강의만족도",20]]},
+    {cat:1, type:"toggle", title:"정보공시 확정치 · 현재 잠정치 구분 조회", tags:["SFR-008"],
+     sub:"공시(8월)·자평(6월) 시점차 대응",
+     labels:["잠정치(현재)","확정치(전년 공시)"],
+     series:[
+       [61,66,70,74,79,83],
+       [58,63,68,71,75,80]
+     ],
+     xLabels:["2월","3월","4월","5월","6월","7월"]}
+  ],
+  uploads:[
+    {id:"u_innov_1", kind:"upload", title:"만족도조사·정성적 결과보고서 업로드", tags:["SFR-014","SFR-002"],
+     desc:"센터·부서별 만족도조사 결과 및 정성적 결과보고서(엑셀+PDF)를 업로드합니다.",
+     filename:"satisfaction_report_upload.xlsx",
+     columns:["프로그램명","조사기간","응답수","만족도점수","첨부파일"],
+     rows:[["진로설계 캠프","2026.06.01~06.15","142","4.3","진로설계_결과보고서.pdf"],
+           ["학습법 특강","2026.05.10~05.20","98","4.1","학습법특강_결과보고서.pdf"]]},
+    {id:"u_innov_2", kind:"manual", title:"공시 전 임시데이터 수기 입력", tags:["SFR-013"],
+     desc:"정보공시(8월)와 자체평가(6월) 시점 불일치 구간의 임시 데이터를 입력합니다.",
+     filename:"interim_data_form",
+     columns:["지표명","임시값","확정 예정일","작성자"],
+     colTypes:["text","text","text","text"],
+     rows:[["전임교원 확보율","78.4%","2026-08-31","박OO"]]}
+  ]
+},
+{
+  id:"lifelong", name:"평생교육원", interview:"2026.7.15(수)",
+  desc:"수강생 등록현황, 수입·지출 총괄, 프로그램별 수익성 및 지출 장표",
+  widgets:[
+    {cat:1, type:"line", title:"월별 수강생 등록 현황", tags:["SFR-006","SFR-007","SFR-010"],
+     sub:"최근 6개월 · 등록 인원",
+     data:{labels:["2월","3월","4월","5월","6월","7월"], values:[212,235,248,260,241,268]}},
+    {cat:1, type:"bar", title:"프로그램별 수익성 트렌드", tags:["SFR-007"],
+     sub:"프로그램별 순수익 (백만원)",
+     data:{labels:["수영","골프","요가","바리스타","POP디자인"], values:[18,26,9,7,5]}},
+    {cat:1, type:"table", title:"프로그램별 지출 상세 장표", tags:["SFR-007"],
+     sub:"당월 지출 내역 (예시)",
+     columns:["프로그램","강사료","재료비","기타","합계"],
+     rows:[
+       ["수영","3,200,000","150,000","80,000","3,430,000"],
+       ["골프","4,100,000","220,000","60,000","4,380,000"],
+       ["요가","1,800,000","40,000","20,000","1,860,000"]
+     ]}
+  ],
+  uploads:[
+    {id:"u_life_1", kind:"upload", title:"카드사·은행 매출 내역 업로드", tags:["SFR-002","SFR-015"],
+     desc:"카드사(여신금융협회)·은행 사이트에서 조회한 일일/월간 매출 내역을 업로드합니다.",
+     filename:"daily_sales_upload.xlsx",
+     columns:["거래일자","프로그램","결제수단","금액(원)","비고"],
+     rows:[["2026-07-15","수영","카드","85,000",""],["2026-07-15","골프","계좌이체","120,000",""]]},
+    {id:"u_life_2", kind:"upload", title:"프로그램별 자체 만족도조사 업로드", tags:["SFR-014"],
+     desc:"프로그램별/월별 수강생 자체 만족도조사 결과를 업로드합니다.",
+     filename:"program_satisfaction.xlsx",
+     columns:["프로그램명","회차","응답수","평균점수"],
+     rows:[["수영","7월","32","4.5"],["바리스타","7월","18","4.2"]]}
+  ]
+},
+{
+  id:"finance", name:"재무회계팀", interview:"2026.7.15(수)",
+  desc:"수익사업 손익 운영수지, 학과별 수지·납부율·장학금 비율",
+  widgets:[
+    {cat:1, type:"line", title:"수익사업 손익 운영수지 추이", tags:["SFR-006","SFR-007","SFR-010"],
+     sub:"최근 5년 · 단위: 백만원",
+     data:{labels:["2022","2023","2024","2025","2026(잠정)"], values:[-42,-18,12,35,51]}},
+    {cat:1, type:"kpi", title:"학과별 수지 · 납부율 · 장학금 비율", tags:["SFR-007","SFR-012"],
+     sub:"2026학년도 1학기 기준",
+     kpis:[
+       {num:"96.2%", lbl:"등록금 납부율", delta:"+1.1%p", up:true},
+       {num:"3.8%", lbl:"등록금 미납률", delta:"-1.1%p", up:true},
+       {num:"41.5%", lbl:"장학금 지급 비율", delta:"+2.3%p", up:true}
+     ]}
+  ],
+  uploads:[
+    {id:"u_finance_1", kind:"manual", title:"국가장학금 사전/사후 감면액 계산", tags:["SFR-002","SFR-015"],
+     desc:"자퇴 환불 발생 시 국가장학금 사전/사후 감면액을 계산해 반영합니다.",
+     filename:"scholarship_deduction_calc",
+     columns:["학번","학과","자퇴일자","사전감면액","사후감면액","총 감면액(자동)"],
+     colTypes:["text","text","text","number","number","calc"],
+     rows:[["202312345","경영학과","2026-07-10",450000,300000,null]]}
+  ]
+},
+{
+  id:"rise", name:"RISE 사업단", interview:"2026.7.16(목)",
+  desc:"사업 단위 예산 소진율·달성률, 집행 후 잔여예산 조회",
+  widgets:[
+    {cat:1, type:"progress", title:"사업 단위 예산 소진율 · 달성률", tags:["SFR-006","SFR-011"],
+     sub:"2026년 누계 기준",
+     items:[
+       {label:"지역혁신 인재양성", pct:74},
+       {label:"산학협력 고도화", pct:58},
+       {label:"평생직업교육 확대", pct:41, warn:true},
+       {label:"기술사업화 지원", pct:66}
+     ]},
+    {cat:1, type:"gauge", title:"집행 후 잔여예산 조회", tags:["SFR-011"],
+     sub:"총액이 아닌 '잔여' 기준 표시",
+     total:120000000, used:83500000, unit:"원"}
+  ],
+  uploads:[
+    {id:"u_rise_1", kind:"upload", title:"충북RISE센터 실적데이터 업로드", tags:["SFR-002","SFR-015"],
+     desc:"외부 충북 RISE센터 시스템에서 다운로드한 실적데이터를 업로드합니다(이중입력 방지).",
+     filename:"chungbuk_rise_performance.xlsx",
+     columns:["세부과제명","지표명","목표치","실적치","데이터출처"],
+     rows:[["지역혁신 인재양성","취업연계 프로그램 참여자수","150","132","충북RISE"]]}
+  ]
+},
+{
+  id:"global", name:"국제교류팀", interview:"2026.7.16(목)",
+  desc:"유학생 현황·분포, 중도탈락 위험군 예측, 국제화역량인증제 지표",
+  widgets:[
+    {cat:1, type:"bar", title:"국가별 유학생 분포", tags:["SFR-006","SFR-007","SFR-012"],
+     sub:"등록금부담률 평균 82.4% · 어학능력 취득 68.1%",
+     data:{labels:["베트남","중국","우즈베키스탄","몽골","기타"], values:[142,88,54,37,41]}},
+    {cat:1, type:"alertlist", title:"중도탈락 위험군 예측 알림", tags:["SFR-012"],
+     sub:"연속 결석 기반 자동 탐지 (익명 표시)",
+     items:[
+       {label:"학생 A-113 (경영학과 2)", risk:"고위험", cls:"high"},
+       {label:"학생 A-098 (컴퓨터공학과 3)", risk:"고위험", cls:"high"},
+       {label:"학생 A-204 (관광학과 1)", risk:"주의", cls:"mid"}
+     ]},
+    {cat:1, type:"kpi", title:"교육 국제화 역량 인증제 정량지표", tags:["SFR-008","SFR-009"],
+     sub:"",
+     kpis:[{num:"B+", lbl:"최근 인증 등급", delta:"", up:true}],
+     note:"외부평가 특성상 연 1회(9월말~10월초)만 갱신됩니다"}
+  ],
+  uploads:[
+    {id:"u_global_1", kind:"upload", title:"교환학생 현황·법령이수 업로드", tags:["SFR-002","SFR-015"],
+     desc:"교환학생(In/Out) 현황 및 한국 법령이해 교육 이수 현황을 업로드합니다.",
+     filename:"exchange_student_status.xlsx",
+     columns:["학생구분","교류대학","기간","법령교육 이수여부"],
+     rows:[["Outbound","일본 OO대학","2026.09~2027.02","이수"],["Inbound","베트남 OO대학","2026.03~2026.08","미이수"]]},
+    {id:"u_global_2", kind:"upload", title:"대외기관 제출용 통계자료 업로드", tags:["SFR-007"],
+     desc:"어시스트 등 대외 기관 제출용 통계자료를 업로드하고 리포트화합니다.",
+     filename:"external_statistics.xlsx",
+     columns:["제출기관","통계항목","값","제출일자"],
+     rows:[["한국교육개발원","외국인 유학생 수","362","2026-07-20"]]}
+  ]
+},
+{
+  id:"teaching", name:"교수학습지원센터", interview:"2026.7.21(화)",
+  desc:"교수·학습역량 진단, CQI 분석 결과, 로우데이터 기반 평균 산출",
+  widgets:[
+    {cat:1, type:"bar", title:"단과대별 CQI 분석 결과", tags:["SFR-006","SFR-007","SFR-012"],
+     sub:"강의만족도 평균 (5점 만점)",
+     data:{labels:["보건과학대","공과대","인문사회대","예체능대"], values:[4.2,3.9,4.0,4.3]}},
+    {cat:1, type:"compare", title:"'평균의 평균'이 아닌 로우데이터 기반 평균", tags:["SFR-003","SFR-004"],
+     sub:"동일 지표, 산출 방식별 결과 비교",
+     left:{label:"기존 방식 (평균의 평균)", val:"4.05"},
+     right:{label:"개선 방식 (로우데이터 평균)", val:"3.92"}}
+  ],
+  uploads:[
+    {id:"u_teach_1", kind:"upload", title:"비교과 프로그램 만족도·요구도 조사 업로드", tags:["SFR-014"],
+     desc:"비교과 프로그램별 만족도·요구도 조사결과(공통/추가 문항)를 업로드합니다.",
+     filename:"noncurricular_survey.xlsx",
+     columns:["프로그램명","회차","문항","응답수","평균점수"],
+     rows:[["글쓰기 클리닉","3회차","전반적 만족도","45","4.4"]]},
+    {id:"u_teach_2", kind:"history", title:"회차별 업로드 버전 히스토리", tags:["SFR-015"],
+     desc:"동일 프로그램의 회차별 업로드 데이터 버전을 관리합니다.",
+     filename:"upload_version_history",
+     columns:["버전","프로그램명","업로더","업로드 일시","상태"],
+     rows:[["v3","글쓰기 클리닉 3회차","최OO","2026-07-18 11:20","<span class='status-pill ok'>현재 버전</span>"],
+           ["v2","글쓰기 클리닉 3회차","최OO","2026-07-12 09:40","<span class='status-pill warn'>이전 버전</span>"]]}
+  ]
+},
+{
+  id:"admission", name:"입학관리팀", interview:"2026.7.21(화)",
+  desc:"모집단위별 지원현황, 성인학습자·전형 효율성, 로우데이터 다운로드",
+  widgets:[
+    {cat:1, type:"stackedbar", title:"모집단위 · 전형유형별 지원현황", tags:["SFR-006","SFR-007","SFR-012"],
+     sub:"고교유형/지역별 분포 포함",
+     labels:["간호학과","경영학과","AI학과","사회복지학과"],
+     series:[
+       {name:"수시", data:[120,80,95,60]},
+       {name:"정시", data:[40,35,30,22]}
+     ]},
+    {cat:1, type:"kpi", title:"성인학습자 비율 · 전형별 효율성", tags:["SFR-012"],
+     sub:"",
+     kpis:[
+       {num:"14.2%", lbl:"만 30세 이상 성인학습자 비율", delta:"+0.8%p", up:true},
+       {num:"3위", lbl:"정시 등록률 순위(전형 중)", delta:"", up:true}
+     ]},
+    {cat:1, type:"download", title:"분석 결과 로우데이터 다운로드", tags:["SFR-003"],
+     sub:"조회 화면의 원본 데이터를 파일로 저장"}
+  ],
+  uploads:[
+    {id:"u_admis_1", kind:"upload", title:"홍보이력-합격자 매핑 업로드", tags:["SFR-002","SFR-015"],
+     desc:"입시설명회·간담회 등 오프라인 홍보이력과 합격자 매핑 결과를 업로드합니다.",
+     filename:"promotion_admission_mapping.xlsx",
+     columns:["홍보행사명","일자","참석고교","참석학생수","합격여부 매핑"],
+     rows:[["입시설명회(청주)","2026-05-14","청주고 외 3교","62","완료"]]}
+  ]
+},
+{
+  id:"student", name:"학생지원팀", interview:"2026.7.21(화)",
+  desc:"장학금 수혜 현황·트렌드, 성적·중도탈락 상관관계 분석",
+  widgets:[
+    {cat:1, type:"bar", title:"교내외 장학금 수혜 현황", tags:["SFR-006","SFR-007"],
+     sub:"재원별 수혜 인원 (성과감사실 총괄 요청)",
+     data:{labels:["국가장학금","교내성적장학","근로장학","특별장학"], values:[812,430,210,95]}},
+    {cat:1, type:"scatter", title:"장학금 수혜 · 학업성적 · 중도탈락 상관관계", tags:["SFR-012"],
+     sub:"성과감사실 총괄 요청 · 좌: 수혜, 우: 미수혜 (예시 표본)"}
+  ],
+  uploads:[
+    {id:"u_student_1", kind:"manual", title:"운동부 대회성적·지원금 입력", tags:["SFR-013","SFR-002"],
+     desc:"운동부(축구부 등) 대회성적, 예산지원금, 중도이탈 내역을 직접 입력·관리합니다(KUSF 대비).",
+     filename:"athletic_team_record_form",
+     columns:["종목","대회명","성적","지원금(원)","중도이탈 여부"],
+     colTypes:["text","text","text","number","text"],
+     rows:[["축구","전국대학축구대회","8강",5000000,"해당없음"]]}
+  ]
+}
+];
+
+/* =========================================================
+   종합현황판 (총장·보직자용 대표 대시보드)
+   각 부서 화면에 이미 쓰인 수치를 그대로 인용하여 구성
+   ========================================================= */
+const EXEC = {
+  name:"종합현황판",
+  desc:"총장·보직자 보고용 — 10개 부서 핵심 지표를 한 화면에 요약",
+  kpis:[
+    {num:"87.4%", lbl:"재학생 충원율", src:"전산팀 대시보드"},
+    {num:"80%", lbl:"4대 핵심지수 평균 달성률", src:"대학혁신본부"},
+    {num:"96.2%", lbl:"등록금 납부율", src:"재무회계팀"},
+    {num:"82.4%", lbl:"유학생 등록금부담률", src:"국제교류팀"},
+    {num:"60%", lbl:"핵심사업 예산 집행률(평균)", src:"기획팀·RISE사업단"},
+    {num:"+51백만원", lbl:"수익사업 손익(2026 잠정)", src:"재무회계팀"},
+    {num:"3명", lbl:"중도탈락 위험군(관리필요)", src:"국제교류팀"},
+    {num:"41.5%", lbl:"장학금 지급 비율", src:"재무회계팀"}
+  ],
+  widgets:[
+    {cat:"x", type:"gaugeGrid", title:"4대 핵심지수 달성률", tags:["대학혁신본부"],
+     sub:"2026년 누계 목표 대비",
+     items:[
+       {label:"핵심역량강화지수", pct:88},
+       {label:"학사제도유연성혁신지수", pct:72},
+       {label:"교육성과관리지수", pct:95},
+       {label:"현장연계교육지수", pct:64}
+     ]},
+    {cat:"x", type:"bar", title:"핵심 사업 예산 집행률 비교", tags:["기획팀","RISE사업단"],
+     sub:"중장기 발전계획 · RISE 주요 과제 (2026년 누계)",
+     data:{labels:["교육혁신 기반조성","현장실습 고도화","국제화 역량강화","연구역량 강화","지역혁신 인재양성","산학협력 고도화","평생직업교육 확대","기술사업화 지원"],
+           values:[81,54,37,68,74,58,41,66]}},
+    {cat:"x", type:"line", title:"수익사업 손익 운영수지 추이", tags:["재무회계팀"],
+     sub:"최근 5년 · 단위: 백만원",
+     data:{labels:["2022","2023","2024","2025","2026(잠정)"], values:[-42,-18,12,35,51]}},
+    {cat:"x", type:"alertlist", title:"중도탈락 위험군 현황", tags:["국제교류팀"],
+     sub:"연속 결석 기반 자동 탐지 (익명 표시)",
+     items:[
+       {label:"학생 A-113 (경영학과 2)", risk:"고위험", cls:"high"},
+       {label:"학생 A-098 (컴퓨터공학과 3)", risk:"고위험", cls:"high"},
+       {label:"학생 A-204 (관광학과 1)", risk:"주의", cls:"mid"}
+     ]}
+  ]
+};
+
+/* =========================================================
+   렌더링
+   ========================================================= */
+const chartInstances = [];
+function destroyCharts(){ chartInstances.forEach(c=>c.destroy()); chartInstances.length = 0; }
+
+function fmtWon(n){ return n.toLocaleString('ko-KR'); }
+
+function buildNav(){
+  const nav = document.getElementById('navList');
+  nav.innerHTML = `
+    <div class="nav-group-label" style="margin-top:0;">총괄</div>
+    <button class="nav-btn exec-nav-btn" id="nav-exec">
+      <span class="dot"></span>종합현황판
+      <span class="nav-count">★</span>
+    </button>
+    <div class="nav-group-label">부서별</div>
+    ${DEPTS.map((d,i)=>`
+    <button class="nav-btn" id="nav-dept-${i}">
+      <span class="dot"></span>${d.name}
+      <span class="nav-count">${d.widgets.length}</span>
+    </button>`).join('')}`;
+  document.getElementById('nav-exec').addEventListener('click', renderExecutive);
+  DEPTS.forEach((d,i)=>{
+    document.getElementById('nav-dept-'+i).addEventListener('click', ()=>renderDept(i));
+  });
+}
+
+function widgetHTML(w, wi){
+  const tagHTML = w.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+  const wide = ["table","stackedbar","editable"].includes(w.type) ? " wide" : "";
+  const catClass = w.cat === 2 ? "cat2" : (w.cat === "x" ? "catx" : "cat1");
+  let body = "";
+
+  if(w.type==="bar" || w.type==="donut" || w.type==="line"){
+    body = `<canvas id="c${wi}" height="150"></canvas>`;
+  } else if(w.type==="table"){
+    body = `<table class="mock"><thead><tr>${w.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${w.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  } else if(w.type==="drill"){
+    body = `
+      <div class="kpi"><div class="num">${w.kpi.num}</div><div class="lbl">${w.kpi.lbl}</div></div>
+      <button class="drill-btn" onclick="const p=this.nextElementSibling; p.classList.toggle('open'); this.textContent = p.classList.contains('open') ? '근거 닫기 ▲' : '근거 보기 ▼';">근거 보기 ▼</button>
+      <div class="drill-panel"><ul>${w.detail.map(d=>`<li>${d}</li>`).join('')}</ul></div>`;
+  } else if(w.type==="editable"){
+    const total = w.rows.reduce((a,r)=>a+r[1],0);
+    body = `<div class="editable-rows">
+      <div class="editable-row" style="font-weight:600;color:var(--slate-500);font-size:11px;"><span>지표명</span><span style="text-align:right">가중치(%)</span><span></span></div>
+      ${w.rows.map((r,ri)=>`<div class="editable-row"><span>${r[0]}</span><input type="number" value="${r[1]}" data-w="${wi}" data-r="${ri}" oninput="recalcSum(${wi})"><span></span></div>`).join('')}
+      </div>
+      <div class="sum-row"><span>가중치 합계</span><span class="ok-val" id="sum${wi}">${total}%</span></div>`;
+  } else if(w.type==="progress"){
+    body = w.items.map(it=>`
+      <div class="progress-item">
+        <div class="p-head"><span>${it.label}</span><b>${it.pct}%</b></div>
+        <div class="p-track"><div class="p-fill ${it.warn?'warn':(it.pct>80?'ok':'')}" style="width:${it.pct}%"></div></div>
+      </div>`).join('');
+  } else if(w.type==="gaugeGrid"){
+    body = `<div class="kpi-row">` + w.items.map(it=>`
+      <div class="kpi"><div class="num">${it.pct}%</div><div class="lbl">${it.label}</div>
+      <div class="p-track" style="margin-top:6px;"><div class="p-fill ${it.pct>80?'ok':(it.pct<65?'warn':'')}" style="width:${it.pct}%"></div></div></div>
+    `).join('') + `</div>`;
+  } else if(w.type==="toggle"){
+    body = `<div class="toggle-row">
+        <button class="toggle-btn active" onclick="toggleSeries(${wi},0,this)">${w.labels[0]}</button>
+        <button class="toggle-btn" onclick="toggleSeries(${wi},1,this)">${w.labels[1]}</button>
+      </div>
+      <canvas id="c${wi}" height="150"></canvas>`;
+  } else if(w.type==="gauge"){
+    const pct = Math.round(w.used / w.total * 100);
+    const remain = w.total - w.used;
+    body = `<div class="gauge-wrap">
+        <canvas id="c${wi}" width="140" height="90" style="max-width:140px;"></canvas>
+        <div class="gauge-num">잔여예산<b>${fmtWon(remain)}${w.unit}</b>
+        <div style="margin-top:6px;">집행액 ${fmtWon(w.used)}${w.unit} / 총액 ${fmtWon(w.total)}${w.unit}</div></div>
+      </div>`;
+  } else if(w.type==="alertlist"){
+    body = w.items.map(it=>`<div class="alert-item"><span>${it.label}</span><span class="risk ${it.cls}">${it.risk}</span></div>`).join('');
+  } else if(w.type==="compare"){
+    body = `<div class="kpi-row">
+      <div class="kpi"><div class="num" style="color:var(--slate-500)">${w.left.val}</div><div class="lbl">${w.left.label}</div></div>
+      <div class="kpi"><div class="num" style="color:var(--ok)">${w.right.val}</div><div class="lbl">${w.right.label}</div></div>
+    </div>`;
+  } else if(w.type==="stackedbar"){
+    body = `<canvas id="c${wi}" height="160"></canvas>`;
+  } else if(w.type==="kpi"){
+    body = `<div class="kpi-row">${w.kpis.map(k=>`
+      <div class="kpi"><div class="num">${k.num}</div><div class="lbl">${k.lbl}</div>
+      ${k.delta? `<div class="delta ${k.up?'up':'down'}">${k.delta}</div>`:""}</div>`).join('')}
+      </div>${w.note?`<div class="badge-note">⏱ ${w.note}</div>`:""}`;
+  } else if(w.type==="download"){
+    body = `<div class="upload-box"><div class="icon">⬇</div>조회된 분석 결과를 파일로 저장합니다
+      <div><span class="file-chip">📄 raw_data.xlsx</span><span class="file-chip">📄 raw_data.csv</span></div>
+      <button class="upload-btn">다운로드</button></div>`;
+  } else if(w.type==="scatter"){
+    body = `<canvas id="c${wi}" height="160"></canvas>`;
+  } else if(w.type==="upload"){
+    body = `<div class="upload-box"><div class="icon">⬆</div>${w.hint||'표준 엑셀 템플릿을 업로드하세요'}
+      <div><span class="file-chip">📎 ${w.filename||'template.xlsx'}</span></div>
+      <button class="upload-btn">업로드</button></div>`;
+  }
+
+  return `
+    <div class="card ${catClass}${wide}">
+      <div class="card-head">
+        <div>
+          <div class="card-title">${w.title}</div>
+          ${w.sub?`<div class="card-sub">${w.sub}</div>`:""}
+        </div>
+        <div class="tags">${tagHTML}</div>
+      </div>
+      ${body}
+    </div>`;
+}
+
+let currentWidgets = [];
+
+function renderDept(idx){
+  const d = DEPTS[idx];
+  currentWidgets = d.widgets;
+  document.querySelectorAll('.nav-btn').forEach((b)=>b.classList.remove('active'));
+  document.getElementById('nav-dept-'+idx).classList.add('active');
+  document.getElementById('metaLine').textContent = `INTERVIEW · ${d.interview}`;
+  document.getElementById('deptTitle').textContent = d.name;
+  document.getElementById('deptDesc').textContent = d.desc;
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = d.widgets.map((w,wi)=>widgetHTML(w,wi)).join('');
+  renderUploads(d);
+
+  destroyCharts();
+  mountCharts(d.widgets);
+}
+
+function mountCharts(widgets){
+  widgets.forEach((w,wi)=>{
+    if(w.type==="bar"){
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'bar',
+        data:{labels:w.data.labels, datasets:[{data:w.data.values, backgroundColor:'#1E3A6B', borderRadius:5, maxBarThickness:34}]},
+        options: baseOpts(false)
+      }));
+    } else if(w.type==="line"){
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'line',
+        data:{labels:w.data.labels, datasets:[{data:w.data.values, borderColor:'#1E3A6B', backgroundColor:'rgba(30,58,107,.08)', fill:true, tension:.35, pointRadius:3}]},
+        options: baseOpts(false)
+      }));
+    } else if(w.type==="donut"){
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'doughnut',
+        data:{labels:w.data.labels, datasets:[{data:w.data.values, backgroundColor:['#1E3A6B','#3D5A80','#B08A2E','#C7D0E0'], borderWidth:2, borderColor:'#fff'}]},
+        options:{plugins:{legend:{position:'right', labels:{font:{size:11}, boxWidth:10}}}, cutout:'62%'}
+      }));
+    } else if(w.type==="toggle"){
+      const c = new Chart(document.getElementById('c'+wi), {
+        type:'line',
+        data:{labels:w.xLabels, datasets:[{data:w.series[0], borderColor:'#1E3A6B', backgroundColor:'rgba(30,58,107,.08)', fill:true, tension:.3, pointRadius:3}]},
+        options: baseOpts(false)
+      });
+      c._series = w.series;
+      chartInstances.push(c);
+    } else if(w.type==="gauge"){
+      const pct = Math.round(w.used / w.total * 100);
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'doughnut',
+        data:{labels:['집행','잔여'], datasets:[{data:[pct,100-pct], backgroundColor:['#B7791F','#EEF1F6'], borderWidth:0}]},
+        options:{plugins:{legend:{display:false}, tooltip:{enabled:false}}, cutout:'72%', rotation:-90, circumference:180}
+      }));
+    } else if(w.type==="stackedbar"){
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'bar',
+        data:{labels:w.labels, datasets:w.series.map((s,si)=>({label:s.name, data:s.data, backgroundColor: si===0?'#1E3A6B':'#B08A2E', borderRadius:4}))},
+        options:{...baseOpts(true), scales:{x:{stacked:true, grid:{display:false}}, y:{stacked:true, grid:{color:'#F0F2F6'}}}}
+      }));
+    } else if(w.type==="scatter"){
+      const withSch = Array.from({length:24},()=>({x:(Math.random()*1.5+2.8).toFixed(2)*1, y:Math.random()<0.85?1:0}));
+      const noSch = Array.from({length:24},()=>({x:(Math.random()*2+2.0).toFixed(2)*1, y:Math.random()<0.55?1:0}));
+      chartInstances.push(new Chart(document.getElementById('c'+wi), {
+        type:'scatter',
+        data:{datasets:[
+          {label:'장학금 수혜', data:withSch, backgroundColor:'#1E3A6B'},
+          {label:'미수혜', data:noSch, backgroundColor:'#B08A2E'}
+        ]},
+        options:{scales:{x:{title:{display:true,text:'평점(GPA)',font:{size:10}}, grid:{color:'#F0F2F6'}}, y:{title:{display:true,text:'중도탈락(0/1)',font:{size:10}}, min:-0.2,max:1.2, grid:{color:'#F0F2F6'}}}, plugins:{legend:{position:'bottom', labels:{font:{size:10.5}, boxWidth:10}}}}
+      }));
+    }
+  });
+}
+
+function renderExecutive(){
+  currentWidgets = EXEC.widgets;
+  document.querySelectorAll('.nav-btn').forEach((b)=>b.classList.remove('active'));
+  document.getElementById('nav-exec').classList.add('active');
+  document.getElementById('metaLine').textContent = `EXECUTIVE OVERVIEW · 전 부서 종합`;
+  document.getElementById('deptTitle').textContent = EXEC.name;
+  document.getElementById('deptDesc').textContent = EXEC.desc;
+
+  const heroHTML = `
+    <div class="card wide exec-hero">
+      <div class="card-head">
+        <div>
+          <div class="card-title">전략 지표 요약</div>
+          <div class="card-sub">10개 부서 화면에 쓰인 수치를 그대로 인용</div>
+        </div>
+        <div class="tags"><span class="tag">전 부서 종합</span></div>
+      </div>
+      <div class="exec-kpi-row">
+        ${EXEC.kpis.map(k=>`
+          <div class="kpi">
+            <div class="num">${k.num}</div>
+            <div class="lbl">${k.lbl}</div>
+            <div class="src">${k.src}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = heroHTML + EXEC.widgets.map((w,wi)=>widgetHTML(w,wi)).join('');
+  document.getElementById('uploadSection').innerHTML = "";
+
+  destroyCharts();
+  mountCharts(EXEC.widgets);
+}
+
+function baseOpts(legend){
+  return {
+    plugins:{legend:{display:!!legend, position:'bottom', labels:{font:{size:10.5}, boxWidth:10}}},
+    scales:{
+      x:{grid:{display:false}, ticks:{font:{size:10.5}, color:'#5B6B82'}},
+      y:{grid:{color:'#F0F2F6'}, ticks:{font:{size:10.5}, color:'#5B6B82'}}
+    }
+  };
+}
+
+function recalcSum(wi){
+  const inputs = document.querySelectorAll(`input[data-w="${wi}"]`);
+  let sum = 0; inputs.forEach(i=>sum+=parseFloat(i.value||0));
+  const el = document.getElementById('sum'+wi);
+  el.textContent = sum + '%';
+  el.className = sum===100 ? 'ok-val' : '';
+  el.style.color = sum===100 ? 'var(--ok)' : 'var(--bad)';
+}
+
+function toggleSeries(wi, seriesIdx, btn){
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const w = currentWidgets[wi];
+  const chart = chartInstances.find(c => c.canvas.id === 'c'+wi);
+  if(chart){
+    chart.data.datasets[0].data = w.series[seriesIdx];
+    chart.data.datasets[0].borderColor = seriesIdx===0 ? '#1E3A6B' : '#B08A2E';
+    chart.data.datasets[0].backgroundColor = seriesIdx===0 ? 'rgba(30,58,107,.08)' : 'rgba(176,138,46,.1)';
+    chart.update();
+  }
+}
+
+/* =========================================================
+   ② 수기 업로드 / 입력 화면 (새창 모달)
+   ========================================================= */
+const UPLOAD_MAP = {};
+DEPTS.forEach(d => (d.uploads||[]).forEach(u => UPLOAD_MAP[u.id] = u));
+
+const KIND_LABEL = { upload:"엑셀 업로드", manual:"수기 입력", history:"버전 히스토리" };
+const KIND_ICON  = { upload:"⬆", manual:"✎", history:"⟲" };
+
+function renderUploads(d){
+  const wrap = document.getElementById('uploadSection');
+  const list = d.uploads || [];
+  if(list.length === 0){ wrap.innerHTML = ""; return; }
+  wrap.innerHTML = `
+    <div class="section2-label">② 수기 업로드 · 입력 화면 (${list.length})<span class="line"></span></div>
+    <div class="launch-grid">
+      ${list.map(u => `
+        <div class="launch-card">
+          <div class="lc-top">
+            <div class="lc-icon${u.kind==='history'?' history':''}">${KIND_ICON[u.kind]}</div>
+            <div>
+              <div class="lc-title">${u.title}</div>
+              <div class="lc-tags">${u.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+            </div>
+          </div>
+          <div class="lc-desc">${u.desc}</div>
+          <div class="lc-foot">
+            <span class="lc-kind">${KIND_LABEL[u.kind]}</span>
+            <button class="lc-open-btn${u.kind==='history'?' history-btn':''}" onclick="openModal('${u.id}')">새 창에서 열기 ↗</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+function openModal(id){
+  const u = UPLOAD_MAP[id];
+  document.getElementById('modalFilename').textContent = u.filename;
+  document.getElementById('modalBody').innerHTML = buildModalBody(u);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+
+function buildModalBody(u){
+  if(u.kind === "upload"){
+    return `
+      <div class="modal-desc">${u.desc}</div>
+      <div class="upload-box" style="margin-bottom:16px;">
+        <div class="icon">⬆</div>파일을 이 영역에 끌어다 놓거나 클릭하여 선택하세요
+        <div><span class="file-chip">📎 ${u.filename}</span></div>
+      </div>
+      <table class="mock"><thead><tr>${u.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${u.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="modal-actions">
+        <button class="modal-btn" onclick="closeModal()">취소</button>
+        <button class="modal-btn primary" onclick="closeModal()">업로드 실행</button>
+      </div>`;
+  }
+  if(u.kind === "history"){
+    return `
+      <div class="modal-desc">${u.desc}</div>
+      <table class="mock"><thead><tr>${u.columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${u.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <div class="modal-actions"><button class="modal-btn" onclick="closeModal()">닫기</button></div>`;
+  }
+  // manual
+  return `
+    <div class="modal-desc">${u.desc}</div>
+    <table class="manual-table" id="manualTable_${u.id}">
+      <thead><tr>${u.columns.map(c=>`<th>${c}</th>`).join('')}<th style="width:24px;"></th></tr></thead>
+      <tbody>${u.rows.map((r,ri)=>manualRowHTML(u,r,ri)).join('')}</tbody>
+    </table>
+    <button class="modal-add-row" onclick="addManualRow('${u.id}')">+ 행 추가</button>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal()">취소</button>
+      <button class="modal-btn primary" onclick="closeModal()">저장</button>
+    </div>`;
+}
+
+function manualRowHTML(u, r, ri){
+  const types = u.colTypes || u.columns.map(()=>"text");
+  const cells = r.map((val, ci) => {
+    if(types[ci] === "calc"){
+      return `<td class="calc-cell" id="calc_${u.id}_${ri}">${calcRefund(u,ri,r)}</td>`;
+    }
+    const t = types[ci] === "number" ? "number" : "text";
+    return `<td><input type="${t}" value="${val==null?'':val}" data-u="${u.id}" data-row="${ri}" data-col="${ci}"
+      oninput="onManualInput('${u.id}',${ri})"></td>`;
+  }).join('');
+  return `<tr data-row="${ri}">${cells}<td><button class="row-del" onclick="removeManualRow('${u.id}',${ri})">✕</button></td></tr>`;
+}
+
+function calcRefund(u, ri, rowVals){
+  // 사전감면액 + 사후감면액 합계를 총 감면액으로 자동 계산 (예시 로직)
+  const types = u.colTypes || [];
+  let sum = 0;
+  types.forEach((t,ci)=>{ if(t==="number") sum += Number(rowVals[ci]||0); });
+  return sum.toLocaleString('ko-KR') + "원";
+}
+
+function onManualInput(id, ri){
+  const u = UPLOAD_MAP[id];
+  const types = u.colTypes || [];
+  const tr = document.querySelector(`#manualTable_${id} tr[data-row="${ri}"]`);
+  if(!tr) return;
+  const rowVals = u.columns.map((_,ci)=>{
+    const input = tr.querySelector(`input[data-col="${ci}"]`);
+    return input ? input.value : u.rows[ri][ci];
+  });
+  u.rows[ri] = rowVals;
+  const calcCell = tr.querySelector(`[id^="calc_${id}_"]`);
+  if(calcCell) calcCell.textContent = calcRefund(u, ri, rowVals);
+}
+
+function addManualRow(id){
+  const u = UPLOAD_MAP[id];
+  const blank = u.columns.map((_,ci)=> (u.colTypes && u.colTypes[ci]==="number") ? 0 : "");
+  u.rows.push(blank);
+  const tbody = document.querySelector(`#manualTable_${id} tbody`);
+  tbody.insertAdjacentHTML('beforeend', manualRowHTML(u, blank, u.rows.length-1));
+}
+
+function removeManualRow(id, ri){
+  const u = UPLOAD_MAP[id];
+  const tr = document.querySelector(`#manualTable_${id} tr[data-row="${ri}"]`);
+  if(tr) tr.remove();
+  u.rows[ri] = null; // 인덱스 유지를 위해 null 처리(참조만 제거)
+}
+
+buildNav();
+renderExecutive();
+</script>
+</body>
+</html>
